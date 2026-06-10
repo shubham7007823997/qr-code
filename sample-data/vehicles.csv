@@ -1,0 +1,4 @@
+vehicleNumber,driverName,driverMobile,driverPhoto,vehicleType,companyName,insuranceNumber,insuranceExpiry,emergencyContact,address,notes
+MH43CG4388,Shubham Gupta,9876543210,,Car,Acme Logistics,INS123,2027-12-31,9876543211,"Navi Mumbai, Maharashtra","Primary city vehicle"
+DL01AB2222,Asha Mehta,9811122233,,Truck,Northline Freight,INS456,2026-09-30,9811122200,"Okhla Industrial Area, Delhi","Night route enabled"
+KA05MR7721,Rohan Iyer,9988776655,,Van,Metro Services,INS789,2028-01-15,9988776600,"Indiranagar, Bengaluru","Keep medical kit onboard"

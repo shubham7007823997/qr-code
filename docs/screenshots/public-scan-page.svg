@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" viewBox="0 0 900 720" role="img" aria-label="Public scan page screenshot">
+  <rect width="900" height="720" fill="#f1f5f9"/>
+  <rect x="180" y="60" width="540" height="600" rx="8" fill="#ffffff" stroke="#d8dee8"/>
+  <rect x="180" y="60" width="540" height="132" rx="8" fill="#0f766e"/>
+  <text x="220" y="104" font-family="Arial" font-size="14" fill="#d9fffa">VH10001</text>
+  <text x="220" y="142" font-family="Arial" font-size="38" font-weight="700" fill="#ffffff">MH43CG4388</text>
+  <text x="220" y="170" font-family="Arial" font-size="16" fill="#e6fffb">Car - Acme Logistics</text>
+  <rect x="220" y="230" width="128" height="128" rx="8" fill="#e2e8f0" stroke="#d8dee8"/>
+  <text x="384" y="258" font-family="Arial" font-size="24" font-weight="700" fill="#18202f">Shubham Gupta</text>
+  <text x="384" y="284" font-family="Arial" font-size="14" fill="#64748b">Current assigned driver</text>
+  <rect x="384" y="318" width="126" height="40" rx="6" fill="#0f766e"/>
+  <text x="412" y="343" font-family="Arial" font-size="14" font-weight="700" fill="#ffffff">Call Driver</text>
+  <rect x="522" y="318" width="150" height="40" rx="6" fill="#b91c1c"/>
+  <text x="548" y="343" font-family="Arial" font-size="14" font-weight="700" fill="#ffffff">Emergency Call</text>
+  <line x1="180" y1="398" x2="720" y2="398" stroke="#d8dee8"/>
+  <g font-family="Arial">
+    <text x="220" y="442" font-size="12" font-weight="700" fill="#64748b">DRIVER MOBILE</text>
+    <text x="220" y="468" font-size="16" fill="#18202f">9876543210</text>
+    <text x="470" y="442" font-size="12" font-weight="700" fill="#64748b">EMERGENCY CONTACT</text>
+    <text x="470" y="468" font-size="16" fill="#18202f">9876543211</text>
+    <text x="220" y="524" font-size="12" font-weight="700" fill="#64748b">INSURANCE NUMBER</text>
+    <text x="220" y="550" font-size="16" fill="#18202f">INS123</text>
+    <text x="470" y="524" font-size="12" font-weight="700" fill="#64748b">INSURANCE EXPIRY</text>
+    <text x="470" y="550" font-size="16" fill="#18202f">2027-12-31</text>
+    <text x="220" y="608" font-size="14" font-weight="700" fill="#0f766e">Open address in Google Maps</text>
+  </g>
+</svg>

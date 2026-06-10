@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Admin dashboard screenshot">
+  <rect width="1200" height="720" fill="#f1f5f9"/>
+  <rect y="0" width="1200" height="72" fill="#ffffff"/>
+  <text x="40" y="34" font-family="Arial" font-size="22" font-weight="700" fill="#18202f">Dynamic Vehicle QR Manager</text>
+  <text x="40" y="55" font-family="Arial" font-size="13" fill="#64748b">Stable QR codes, editable live vehicle records.</text>
+  <rect x="890" y="18" width="120" height="36" rx="6" fill="#0f766e"/>
+  <text x="918" y="41" font-family="Arial" font-size="13" font-weight="700" fill="#fff">Add Vehicle</text>
+  <rect x="40" y="104" width="760" height="560" rx="8" fill="#ffffff" stroke="#d8dee8"/>
+  <rect x="824" y="104" width="336" height="360" rx="8" fill="#ffffff" stroke="#d8dee8"/>
+  <text x="64" y="142" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">VEHICLES</text>
+  <text x="64" y="172" font-family="Arial" font-size="30" font-weight="700" fill="#18202f">3</text>
+  <text x="214" y="142" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">TOTAL SCANS</text>
+  <text x="214" y="172" font-family="Arial" font-size="30" font-weight="700" fill="#18202f">128</text>
+  <rect x="520" y="124" width="240" height="40" rx="6" fill="#fff" stroke="#d8dee8"/>
+  <text x="552" y="149" font-family="Arial" font-size="13" fill="#94a3b8">Search vehicles</text>
+  <line x1="40" y1="196" x2="800" y2="196" stroke="#d8dee8"/>
+  <rect x="40" y="196" width="760" height="42" fill="#f8fafc"/>
+  <text x="64" y="222" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">ID</text>
+  <text x="165" y="222" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">VEHICLE</text>
+  <text x="310" y="222" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">DRIVER</text>
+  <text x="525" y="222" font-family="Arial" font-size="12" font-weight="700" fill="#64748b">SCANS</text>
+  <g font-family="Arial" font-size="14" fill="#18202f">
+    <text x="64" y="270" font-weight="700">VH10001</text><text x="165" y="270">MH43CG4388</text><text x="310" y="270">Shubham Gupta</text><text x="525" y="270">42</text>
+    <text x="64" y="322" font-weight="700">VH10002</text><text x="165" y="322">DL01AB2222</text><text x="310" y="322">Asha Mehta</text><text x="525" y="322">51</text>
+    <text x="64" y="374" font-weight="700">VH10003</text><text x="165" y="374">KA05MR7721</text><text x="310" y="374">Rohan Iyer</text><text x="525" y="374">35</text>
+  </g>
+  <text x="848" y="146" font-family="Arial" font-size="18" font-weight="700" fill="#18202f">QR Sticker</text>
+  <text x="848" y="170" font-family="Arial" font-size="12" fill="#64748b">https://yourdomain.com/vehicle/VH10001</text>
+  <rect x="848" y="206" width="180" height="180" fill="#fff" stroke="#d8dee8"/>
+  <path d="M870 228h38v38h-38zM968 228h38v38h-38zM870 326h38v38h-38z" fill="#18202f"/>
+  <path d="M930 230h16v16h-16zM924 274h22v22h-22zM962 296h32v18h-32zM930 334h18v30h-18zM984 336h20v20h-20z" fill="#18202f"/>
+  <text x="1048" y="240" font-family="Arial" font-size="15" font-weight="700" fill="#18202f">VH10001</text>
+  <text x="1048" y="264" font-family="Arial" font-size="13" fill="#64748b">MH43CG4388</text>
+</svg>

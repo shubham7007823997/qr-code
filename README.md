@@ -1,0 +1,147 @@
+# Dynamic Vehicle QR Manager
+
+A production-ready full-stack TypeScript application for dynamic vehicle QR codes. Each vehicle receives a stable QR URL such as `https://yourdomain.com/vehicle/VH10001`; the QR code never stores driver data. Admins can update the Firestore record anytime, and every scan fetches the latest vehicle profile.
+
+## Stack
+
+- Frontend: React, TypeScript, Vite, Tailwind CSS, Firebase Auth support
+- Backend: Node.js, Express, TypeScript, JWT, Firebase Admin SDK, Joi validation
+- Database: Firebase Firestore
+- QR: `qrcode` / QRCode.js-style generation for PNG, canvas preview, and PDF stickers
+- Hosting: GitHub Pages frontend, Render/Railway backend, Firebase database
+
+## Features
+
+- Admin login with JWT and optional Firebase Google sign-in
+- Add, edit, delete, and search vehicles
+- Stable `VH10001`-style IDs generated transactionally in Firestore
+- QR code contains only the public vehicle URL
+- Download QR as PNG or PDF sticker and print from browser
+- Bulk vehicle import from Excel/CSV
+- Public scan page with latest driver details, call buttons, emergency contact, and Google Maps link
+- Scan count and last scanned timestamp tracking
+- Docker support and GitHub Actions CI/CD
+
+## Folder Structure
+
+```text
+backend/          Express API, Firebase Admin, QR/PDF services
+frontend/         React admin dashboard and public scan UI
+sample-data/      CSV and JSON sample vehicles
+docs/screenshots/ Sample UI screenshots
+.github/workflows CI and GitHub Pages deployment
+```
+
+## Local Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Configure backend:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Set Firebase service-account values and admin credentials in `backend/.env`.
+
+3. Configure frontend:
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+Set `VITE_API_URL=http://localhost:8080/api`. Add Firebase web config values to enable Google sign-in.
+
+4. Run both apps:
+
+```bash
+npm run dev
+```
+
+Frontend opens at `http://localhost:5173`; backend listens on `http://localhost:8080`.
+
+## API Endpoints
+
+- `POST /api/login`
+- `POST /api/vehicles`
+- `GET /api/vehicles`
+- `GET /api/vehicles/:id`
+- `PUT /api/vehicles/:id`
+- `DELETE /api/vehicles/:id`
+- `GET /api/vehicles/:id/qrcode`
+- `GET /api/vehicles/:id/qrcode.pdf`
+- `POST /api/vehicles/bulk/import`
+
+Admin endpoints require `Authorization: Bearer <token>`. Public vehicle scans use `GET /api/vehicles/:id?trackScan=true`.
+
+## Firestore Shape
+
+```json
+{
+  "id": "VH10001",
+  "vehicleNumber": "MH43CG4388",
+  "driverName": "Shubham Gupta",
+  "driverMobile": "9876543210",
+  "emergencyContact": "9876543211",
+  "vehicleType": "Car",
+  "companyName": "Acme Logistics",
+  "insuranceNumber": "INS123",
+  "insuranceExpiry": "2027-12-31",
+  "notes": "",
+  "qrUrl": "https://yourdomain.com/vehicle/VH10001",
+  "scanCount": 0,
+  "createdAt": "2026-06-10T00:00:00.000Z",
+  "updatedAt": "2026-06-10T00:00:00.000Z"
+}
+```
+
+## Deployment
+
+### Backend on Render or Railway
+
+- Build command: `npm install --workspaces && npm run build -w backend`
+- Start command: `npm run start -w backend`
+- Add all variables from `backend/.env.example`
+- Set `PUBLIC_APP_URL` to the deployed frontend URL
+- Set `CORS_ORIGIN` to the deployed frontend URL
+
+### Frontend on GitHub Pages
+
+The included workflow builds `frontend/dist` and deploys it to Pages on pushes to `main`. Add these repository secrets:
+
+- `VITE_API_URL`
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_APP_ID`
+
+For project pages, set `VITE_BASE_PATH=/repository-name/`.
+The included `404.html` preserves direct scan URLs such as `/vehicle/VH10001` when GitHub Pages serves the React app.
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+Use `backend/.env` and `frontend/.env` before starting Docker Compose.
+
+## Sample Data and Screenshots
+
+- Importable vehicle CSV: `sample-data/vehicles.csv`
+- Sample JSON: `sample-data/vehicles.json`
+- Admin screenshot: `docs/screenshots/admin-dashboard.svg`
+- Public scan screenshot: `docs/screenshots/public-scan-page.svg`
+
+## Future Enhancements
+
+- Driver change history
+- Vehicle transfer history
+- GPS tracking
+- Detailed scan analytics
+- Multi-company support
+- Role-based access control

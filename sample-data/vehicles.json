@@ -1,0 +1,15 @@
+[
+  {
+    "id": "VH10001",
+    "vehicleNumber": "MH43CG4388",
+    "driverName": "Shubham Gupta",
+    "driverMobile": "9876543210",
+    "emergencyContact": "9876543211",
+    "vehicleType": "Car",
+    "companyName": "Acme Logistics",
+    "insuranceNumber": "INS123",
+    "insuranceExpiry": "2027-12-31",
+    "notes": "Primary city vehicle",
+    "qrUrl": "https://yourdomain.com/vehicle/VH10001"
+  }
+]
