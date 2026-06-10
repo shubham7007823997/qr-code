@@ -1,6 +1,6 @@
 import type { Vehicle, VehicleInput } from "../types/vehicle";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 const tokenKey = "dvqm_token";
 
 export const authStore = {
