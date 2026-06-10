@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dynamic Vehicle QR Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      @media print {
+        body * { visibility: hidden; }
+        #printArea, #printArea * { visibility: visible; }
+        #printArea { position: fixed; inset: 0; margin: auto; }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-100 text-slate-900">
+    <div id="app"></div>
+
+    <script>
+      const STORAGE_KEY = "dvqm_single_file_vehicles";
+      const COUNTER_KEY = "dvqm_single_file_counter";
+      const TOKEN_KEY = "dvqm_single_file_token";
+
+      const $ = (id) => document.getElementById(id);
+      const now = () => new Date().toISOString();
+      const appUrl = () => location.href.split("#")[0];
+      const vehicleUrl = (id) => `${appUrl()}#vehicle/${id}`;
+
+      const seedVehicles = () => [
+        {
+          id: "VH10001",
+          vehicleNumber: "MH43CG4388",
+          driverName: "Shubham Gupta",
+          driverMobile: "9876543210",
+          driverPhoto: "",
+          vehicleType: "Car",
+          companyName: "Acme Logistics",
+          insuranceNumber: "INS123",
+          insuranceExpiry: "2027-12-31",
+          emergencyContact: "9876543211",
+          address: "Navi Mumbai, Maharashtra",
+          notes: "Demo vehicle. Edit this record and open the same QR URL again to see updated data.",
+          scanCount: 0,
+          lastScannedAt: "",
+          createdAt: now(),
+          updatedAt: now()
+        }
+      ];
+
+      const readVehicles = () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) return JSON.parse(stored);
+        const seeded = seedVehicles();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+        localStorage.setItem(COUNTER_KEY, "10001");
+        return seeded;
+      };
+
+      const writeVehicles = (vehicles) => localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
+      const nextId = () => {
+        const next = Number(localStorage.getItem(COUNTER_KEY) || "10001") + 1;
+        localStorage.setItem(COUNTER_KEY, String(next));
+        return `VH${next}`;
+      };
+
+      const button = "inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-semibold transition";
+      const primary = `${button} bg-teal-700 text-white hover:bg-teal-800`;
+      const secondary = `${button} border border-slate-300 bg-white hover:bg-slate-50`;
+      const danger = `${button} bg-red-700 text-white hover:bg-red-800`;
+      const input = "h-10 w-full rounded-md border border-slate-300 px-3 outline-none focus:border-teal-700";
+
+      const shell = (content) => {
+        $("app").innerHTML = content;
+      };
+
+      const renderLogin = () => {
+        shell(`
+          <main class="grid min-h-screen place-items-center p-4">
+            <section class="w-full max-w-md rounded-lg border border-slate-300 bg-white p-6 shadow-sm">
+              <h1 class="text-2xl font-bold">Dynamic Vehicle QR Manager</h1>
+              <p class="mt-1 text-sm text-slate-600">Single-file demo. Data is stored in this browser.</p>
+              <div class="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                Login with any email and an 8+ character password.
+              </div>
+              <div class="mt-4 grid gap-3">
+                <input id="email" class="${input}" value="admin@example.com" />
+                <input id="password" class="${input}" type="password" value="ChangeMe123!" />
+                <div id="loginError" class="hidden rounded-md bg-red-50 p-3 text-sm text-red-700"></div>
+                <button id="loginBtn" class="${primary}">Login</button>
+              </div>
+            </section>
+          </main>
+        `);
+        $("loginBtn").onclick = () => {
+          const email = $("email").value.trim();
+          const password = $("password").value;
+          if (!email.includes("@") || password.length < 8) {
+            $("loginError").textContent = "Use any email and an 8+ character password.";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          localStorage.setItem(TOKEN_KEY, `demo-${Date.now()}`);
+          location.hash = "admin";
+        };
+      };
+
+      const blankForm = {
+        vehicleNumber: "",
+        driverName: "",
+        driverMobile: "",
+        driverPhoto: "",
+        vehicleType: "Car",
+        companyName: "",
+        insuranceNumber: "",
+        insuranceExpiry: "",
+        emergencyContact: "",
+        address: "",
+        notes: ""
+      };
+
+      const formHtml = (vehicle = blankForm) => `
+        <form id="vehicleForm" class="grid gap-3 border-b border-slate-300 bg-white p-4 md:grid-cols-2">
+          <input type="hidden" id="editingId" value="${vehicle.id || ""}" />
+          ${field("Vehicle Number", "vehicleNumber", vehicle.vehicleNumber, true)}
+          ${field("Driver Name", "driverName", vehicle.driverName, true)}
+          ${field("Driver Mobile", "driverMobile", vehicle.driverMobile, true)}
+          ${field("Emergency Contact", "emergencyContact", vehicle.emergencyContact, true)}
+          ${field("Vehicle Type", "vehicleType", vehicle.vehicleType, true)}
+          ${field("Company Name", "companyName", vehicle.companyName || "")}
+          ${field("Insurance Number", "insuranceNumber", vehicle.insuranceNumber || "")}
+          ${field("Insurance Expiry", "insuranceExpiry", vehicle.insuranceExpiry || "", false, "date")}
+          ${field("Driver Photo URL", "driverPhoto", vehicle.driverPhoto || "")}
+          ${field("Address", "address", vehicle.address || "")}
+          <label class="grid gap-1 md:col-span-2">
+            <span class="text-sm font-medium text-slate-700">Notes</span>
+            <textarea id="notes" class="min-h-24 rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-teal-700">${vehicle.notes || ""}</textarea>
+          </label>
+          <div class="flex gap-2 md:col-span-2">
+            <button class="${primary}" type="submit">${vehicle.id ? "Update Vehicle" : "Add Vehicle"}</button>
+            <button class="${secondary}" type="button" id="cancelForm">Cancel</button>
+          </div>
+        </form>
+      `;
+
+      const field = (label, id, value = "", required = false, type = "text") => `
+        <label class="grid gap-1">
+          <span class="text-sm font-medium text-slate-700">${label}</span>
+          <input id="${id}" type="${type}" class="${input}" value="${escapeAttr(value)}" ${required ? "required" : ""} />
+        </label>
+      `;
+
+      const escapeAttr = (value) => String(value || "").replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+      const text = (value) => String(value || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+      const renderAdmin = () => {
+        if (!localStorage.getItem(TOKEN_KEY)) {
+          location.hash = "login";
+          return;
+        }
+        const vehicles = readVehicles();
+        shell(`
+          <main class="min-h-screen">
+            <header class="border-b border-slate-300 bg-white">
+              <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+                <div>
+                  <h1 class="text-xl font-bold">Dynamic Vehicle QR Manager</h1>
+                  <p class="text-sm text-slate-600">Stable QR codes, editable live vehicle records. Single-file version.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="addVehicle" class="${primary}">Add Vehicle</button>
+                  <button id="resetDemo" class="${secondary}">Reset Demo</button>
+                  <button id="logout" class="${secondary}">Logout</button>
+                </div>
+              </div>
+            </header>
+
+            <section class="mx-auto grid max-w-7xl gap-4 px-4 py-4 lg:grid-cols-[1fr_360px]">
+              <div class="overflow-hidden rounded-lg border border-slate-300 bg-white">
+                <div class="grid gap-3 border-b border-slate-300 p-4 md:grid-cols-4">
+                  ${metric("Vehicles", vehicles.length)}
+                  ${metric("Total Scans", vehicles.reduce((sum, v) => sum + Number(v.scanCount || 0), 0))}
+                  ${metric("Insurance Alerts", vehicles.filter((v) => v.insuranceExpiry && new Date(v.insuranceExpiry) < new Date(Date.now() + 45 * 86400000)).length)}
+                  <input id="search" class="${input}" placeholder="Search vehicles" />
+                </div>
+                <div id="formMount"></div>
+                <div class="overflow-x-auto">
+                  <table class="w-full min-w-[860px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Vehicle</th><th class="px-4 py-3">Driver</th><th class="px-4 py-3">Mobile</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Scans</th><th class="px-4 py-3">Actions</th></tr>
+                    </thead>
+                    <tbody id="vehicleRows"></tbody>
+                  </table>
+                </div>
+              </div>
+              <aside id="qrPanel" class="rounded-lg border border-slate-300 bg-white p-4 text-sm text-slate-600">
+                Select a vehicle to preview, download, or print its permanent QR sticker.
+              </aside>
+            </section>
+          </main>
+        `);
+
+        $("addVehicle").onclick = () => mountForm();
+        $("logout").onclick = () => {
+          localStorage.removeItem(TOKEN_KEY);
+          location.hash = "login";
+        };
+        $("resetDemo").onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(COUNTER_KEY);
+          renderAdmin();
+        };
+        $("search").oninput = renderRows;
+        renderRows();
+      };
+
+      const metric = (label, value) => `
+        <div><div class="text-xs font-semibold uppercase text-slate-500">${label}</div><div class="text-2xl font-bold">${value}</div></div>
+      `;
+
+      const renderRows = () => {
+        const query = ($("search")?.value || "").toLowerCase();
+        const vehicles = readVehicles().filter((v) =>
+          !query || [v.id, v.vehicleNumber, v.driverName, v.driverMobile, v.companyName].filter(Boolean).some((x) => String(x).toLowerCase().includes(query))
+        );
+        $("vehicleRows").innerHTML = vehicles.map((v) => `
+          <tr class="border-t border-slate-300">
+            <td class="px-4 py-3 font-semibold">${text(v.id)}</td>
+            <td class="px-4 py-3">${text(v.vehicleNumber)}</td>
+            <td class="px-4 py-3">${text(v.driverName)}</td>
+            <td class="px-4 py-3">${text(v.driverMobile)}</td>
+            <td class="px-4 py-3">${text(v.vehicleType)}</td>
+            <td class="px-4 py-3">${Number(v.scanCount || 0)}</td>
+            <td class="flex gap-2 px-4 py-3">
+              <button class="${secondary} px-2" onclick="showQr('${v.id}')">QR</button>
+              <button class="${secondary} px-2" onclick="mountForm('${v.id}')">Edit</button>
+              <button class="${danger} px-2" onclick="deleteVehicle('${v.id}')">Delete</button>
+            </td>
+          </tr>
+        `).join("");
+      };
+
+      const mountForm = (id) => {
+        const vehicle = id ? readVehicles().find((v) => v.id === id) : blankForm;
+        $("formMount").innerHTML = formHtml(vehicle);
+        $("cancelForm").onclick = () => $("formMount").innerHTML = "";
+        $("vehicleForm").onsubmit = (event) => {
+          event.preventDefault();
+          const editingId = $("editingId").value;
+          const vehicles = readVehicles();
+          const payload = {
+            vehicleNumber: $("vehicleNumber").value.trim().toUpperCase(),
+            driverName: $("driverName").value.trim(),
+            driverMobile: $("driverMobile").value.trim(),
+            driverPhoto: $("driverPhoto").value.trim(),
+            vehicleType: $("vehicleType").value.trim(),
+            companyName: $("companyName").value.trim(),
+            insuranceNumber: $("insuranceNumber").value.trim(),
+            insuranceExpiry: $("insuranceExpiry").value,
+            emergencyContact: $("emergencyContact").value.trim(),
+            address: $("address").value.trim(),
+            notes: $("notes").value.trim()
+          };
+          if (editingId) {
+            const index = vehicles.findIndex((v) => v.id === editingId);
+            vehicles[index] = { ...vehicles[index], ...payload, updatedAt: now() };
+            writeVehicles(vehicles);
+            showQr(editingId);
+          } else {
+            const id = nextId();
+            const vehicle = { id, ...payload, scanCount: 0, lastScannedAt: "", createdAt: now(), updatedAt: now() };
+            writeVehicles([vehicle, ...vehicles]);
+            showQr(id);
+          }
+          renderAdmin();
+        };
+      };
+
+      window.deleteVehicle = (id) => {
+        const vehicle = readVehicles().find((v) => v.id === id);
+        if (!vehicle || !confirm(`Delete ${vehicle.vehicleNumber}?`)) return;
+        writeVehicles(readVehicles().filter((v) => v.id !== id));
+        renderAdmin();
+      };
+
+      window.showQr = (id) => {
+        const vehicle = readVehicles().find((v) => v.id === id);
+        if (!vehicle) return;
+        $("qrPanel").innerHTML = `
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">QR Sticker</h2>
+            <p class="mt-1 break-all text-sm text-slate-600">${vehicleUrl(id)}</p>
+            <div id="qrCode" class="mt-4 inline-block rounded-md border border-slate-300 bg-white p-2"></div>
+            <div class="mt-3 text-sm">
+              <div class="font-semibold">${text(vehicle.id)}</div>
+              <div>${text(vehicle.vehicleNumber)}</div>
+              <div>Only this URL is encoded in the QR code.</div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button class="${secondary}" onclick="downloadPng('${id}')">PNG</button>
+              <button class="${secondary}" onclick="downloadPdf('${id}')">PDF</button>
+              <button class="${secondary}" onclick="printQr('${id}')">Print</button>
+              <a class="${primary}" href="#vehicle/${id}">Open Scan Page</a>
+            </div>
+          </div>
+        `;
+        new QRCode($("qrCode"), { text: vehicleUrl(id), width: 220, height: 220 });
+      };
+
+      const qrCanvasOrImage = () => $("qrCode").querySelector("canvas") || $("qrCode").querySelector("img");
+      const qrDataUrl = () => {
+        const node = qrCanvasOrImage();
+        if (!node) return "";
+        if (node.tagName === "CANVAS") return node.toDataURL("image/png");
+        return node.src;
+      };
+
+      window.downloadPng = (id) => {
+        showQr(id);
+        setTimeout(() => {
+          const link = document.createElement("a");
+          link.href = qrDataUrl();
+          link.download = `${id}-qr.png`;
+          link.click();
+        }, 50);
+      };
+
+      window.downloadPdf = (id) => {
+        const vehicle = readVehicles().find((v) => v.id === id);
+        showQr(id);
+        setTimeout(() => {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a6" });
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(14);
+          pdf.text("Dynamic Vehicle QR", 52, 16, { align: "center" });
+          pdf.addImage(qrDataUrl(), "PNG", 23, 24, 58, 58);
+          pdf.setFontSize(12);
+          pdf.text(vehicle.vehicleNumber, 52, 91, { align: "center" });
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(9);
+          pdf.text(vehicle.id, 52, 97, { align: "center" });
+          pdf.save(`${id}-sticker.pdf`);
+        }, 50);
+      };
+
+      window.printQr = (id) => {
+        const vehicle = readVehicles().find((v) => v.id === id);
+        showQr(id);
+        setTimeout(() => {
+          const w = window.open("", "_blank", "width=420,height=580");
+          w.document.write(`
+            <html><body style="font-family:Arial;text-align:center;padding:24px">
+              <h2>${text(vehicle.vehicleNumber)}</h2>
+              <img src="${qrDataUrl()}" width="280" height="280" />
+              <p>${vehicle.id}</p>
+              <p>Scan for current vehicle details</p>
+            </body></html>
+          `);
+          w.document.close();
+          w.print();
+        }, 50);
+      };
+
+      const renderVehicle = (id) => {
+        const vehicles = readVehicles();
+        const index = vehicles.findIndex((v) => v.id === id);
+        if (index < 0) {
+          shell(`<main class="grid min-h-screen place-items-center p-4"><section class="rounded-lg bg-white p-6 text-center"><h1 class="text-xl font-bold">Vehicle not found</h1><a class="mt-4 inline-flex ${primary}" href="#login">Admin Login</a></section></main>`);
+          return;
+        }
+        vehicles[index].scanCount = Number(vehicles[index].scanCount || 0) + 1;
+        vehicles[index].lastScannedAt = now();
+        writeVehicles(vehicles);
+        const v = vehicles[index];
+        shell(`
+          <main class="min-h-screen p-4">
+            <section class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm">
+              <div class="bg-teal-700 p-5 text-white">
+                <div class="text-sm opacity-90">${text(v.id)}</div>
+                <h1 class="text-3xl font-bold">${text(v.vehicleNumber)}</h1>
+                <p>${text(v.vehicleType)} ${v.companyName ? "- " + text(v.companyName) : ""}</p>
+              </div>
+              <div class="grid gap-4 p-5 md:grid-cols-[140px_1fr]">
+                <div class="h-32 w-32 overflow-hidden rounded-md border border-slate-300 bg-slate-100">
+                  ${v.driverPhoto ? `<img class="h-full w-full object-cover" src="${escapeAttr(v.driverPhoto)}" alt="${text(v.driverName)}" />` : ""}
+                </div>
+                <div>
+                  <h2 class="text-xl font-bold">${text(v.driverName)}</h2>
+                  <p class="text-sm text-slate-600">Current assigned driver</p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <a class="${primary}" href="tel:${escapeAttr(v.driverMobile)}">Call Driver</a>
+                    <a class="${danger}" href="tel:${escapeAttr(v.emergencyContact)}">Emergency Call</a>
+                    <a class="${secondary}" href="#admin">Admin</a>
+                  </div>
+                </div>
+              </div>
+              <div class="grid gap-3 border-t border-slate-300 p-5 md:grid-cols-2">
+                ${info("Driver Mobile", v.driverMobile)}
+                ${info("Emergency Contact", v.emergencyContact)}
+                ${info("Insurance Number", v.insuranceNumber || "Not provided")}
+                ${info("Insurance Expiry", v.insuranceExpiry || "Not provided")}
+                ${info("Address", v.address || "Not provided", true)}
+                ${info("Notes", v.notes || "No notes", true)}
+                ${info("Scan Count", String(v.scanCount || 0))}
+                ${info("Last Scanned", new Date(v.lastScannedAt).toLocaleString())}
+              </div>
+              ${v.address ? `<div class="border-t border-slate-300 p-5"><a class="font-semibold text-teal-700" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}">Open address in Google Maps</a></div>` : ""}
+            </section>
+          </main>
+        `);
+      };
+
+      const info = (label, value, wide = false) => `
+        <div class="${wide ? "md:col-span-2" : ""}">
+          <div class="text-xs font-semibold uppercase text-slate-500">${label}</div>
+          <div class="mt-1 break-words text-sm">${text(value)}</div>
+        </div>
+      `;
+
+      const route = () => {
+        const hash = location.hash.replace(/^#/, "");
+        if (hash.startsWith("vehicle/")) return renderVehicle(hash.split("/")[1]);
+        if (hash === "admin") return renderAdmin();
+        return renderLogin();
+      };
+
+      window.addEventListener("hashchange", route);
+      route();
+    </script>
+  </body>
+</html>

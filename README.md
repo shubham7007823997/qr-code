@@ -2,6 +2,17 @@
 
 A production-ready full-stack TypeScript application for dynamic vehicle QR codes. Each vehicle receives a stable QR URL such as `https://yourdomain.com/vehicle/VH10001`; the QR code never stores driver data. Admins can update the Firestore record anytime, and every scan fetches the latest vehicle profile.
 
+## One-File Browser Version
+
+Open `index.html` directly in any browser to run the complete demo without Node, backend, or Firebase. It supports login, add/edit/delete/search vehicles, QR preview, PNG/PDF download, print, scan page, call buttons, and update-after-scan behavior using browser local storage.
+
+Demo login:
+
+- Email: `admin@example.com`
+- Password: `ChangeMe123!`
+
+For GitHub Pages branch-based hosting, set Pages source to `Deploy from a branch`, branch `main`, folder `/root`. The public URL will use this standalone `index.html`.
+
 ## Stack
 
 - Frontend: React, TypeScript, Vite, Tailwind CSS, Firebase Auth support
