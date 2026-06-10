@@ -11,6 +11,16 @@ import {
 } from "../services/vehicle.service.js";
 import type { VehicleInput } from "../types/vehicle.js";
 
+const vehicleIdFrom = (req: Request) => {
+  const { id } = req.params;
+  if (typeof id !== "string") {
+    const error = new Error("Vehicle id is required") as Error & { statusCode: number };
+    error.statusCode = 400;
+    throw error;
+  }
+  return id;
+};
+
 export const createVehicleController = async (req: Request, res: Response) => {
   const vehicle = await createVehicle(req.body);
   res.status(201).json(vehicle);
@@ -23,22 +33,22 @@ export const listVehiclesController = async (req: Request, res: Response) => {
 
 export const getVehicleController = async (req: Request, res: Response) => {
   const trackScan = req.query.trackScan === "true";
-  const vehicle = await getVehicle(req.params.id, trackScan);
+  const vehicle = await getVehicle(vehicleIdFrom(req), trackScan);
   res.json(vehicle);
 };
 
 export const updateVehicleController = async (req: Request, res: Response) => {
-  const vehicle = await updateVehicle(req.params.id, req.body);
+  const vehicle = await updateVehicle(vehicleIdFrom(req), req.body);
   res.json(vehicle);
 };
 
 export const deleteVehicleController = async (req: Request, res: Response) => {
-  await deleteVehicle(req.params.id);
+  await deleteVehicle(vehicleIdFrom(req));
   res.status(204).send();
 };
 
 export const qrPngController = async (req: Request, res: Response) => {
-  const vehicle = await getVehicle(req.params.id);
+  const vehicle = await getVehicle(vehicleIdFrom(req));
   const png = await qrPngBuffer(vehicle.qrUrl);
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Content-Disposition", `attachment; filename="${vehicle.id}-qr.png"`);
@@ -46,7 +56,7 @@ export const qrPngController = async (req: Request, res: Response) => {
 };
 
 export const qrPdfController = async (req: Request, res: Response) => {
-  const vehicle = await getVehicle(req.params.id);
+  const vehicle = await getVehicle(vehicleIdFrom(req));
   const pdf = await qrStickerPdf(vehicle.qrUrl, vehicle.vehicleNumber, vehicle.id);
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="${vehicle.id}-sticker.pdf"`);

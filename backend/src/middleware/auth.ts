@@ -8,7 +8,7 @@ export interface AuthenticatedRequest extends Request {
 
 export const requireAuth = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) {
+  if (typeof header !== "string" || !header.startsWith("Bearer ")) {
     return res.status(401).json({ message: "Missing bearer token" });
   }
 
