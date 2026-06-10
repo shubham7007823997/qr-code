@@ -120,11 +120,13 @@ Admin endpoints require `Authorization: Bearer <token>`. Public vehicle scans us
 
 ### Backend on Render or Railway
 
-- Build command: `npm install --workspaces && npm run build -w backend`
+- Build command: `npm install && npm run build -w backend`
 - Start command: `npm run start -w backend`
 - Add all variables from `backend/.env.example`
 - Set `PUBLIC_APP_URL` to the deployed frontend URL
 - Set `CORS_ORIGIN` to the deployed frontend URL
+- Render can use the included `render.yaml`.
+- Railway can use the included `railway.json`.
 
 ### Frontend on GitHub Pages
 
@@ -153,6 +155,14 @@ Use `backend/.env` and `frontend/.env` before starting Docker Compose.
 - Sample JSON: `sample-data/vehicles.json`
 - Admin screenshot: `docs/screenshots/admin-dashboard.svg`
 - Public scan screenshot: `docs/screenshots/public-scan-page.svg`
+
+## Firebase Rules
+
+Firestore rules are included in `firebase/firestore.rules`. Public vehicle profiles are readable for QR scans; writes require Firebase authentication. Deploy them with:
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes
+```
 
 ## Future Enhancements
 
