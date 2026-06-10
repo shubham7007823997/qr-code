@@ -1,10 +1,10 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { auth } from "../config/firebase.js";
 import { env } from "../config/env.js";
 
 const signToken = (email: string, uid?: string) =>
-  jwt.sign({ email, uid }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
+  jwt.sign({ email, uid }, env.jwtSecret, { expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"] });
 
 export const login = async (email: string, password: string, firebaseIdToken?: string) => {
   if (firebaseIdToken) {

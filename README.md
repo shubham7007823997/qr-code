@@ -141,6 +141,13 @@ The included workflow builds `frontend/dist` and deploys it to Pages on pushes t
 For project pages, set `VITE_BASE_PATH=/repository-name/`.
 The included `404.html` preserves direct scan URLs such as `/vehicle/VH10001` when GitHub Pages serves the React app.
 
+Enable Pages in GitHub before expecting the public URL to load:
+
+1. Open repository `Settings`.
+2. Open `Pages`.
+3. Set source to `GitHub Actions`.
+4. Re-run the latest `CI` workflow or push a new commit.
+
 ## Docker
 
 ```bash
