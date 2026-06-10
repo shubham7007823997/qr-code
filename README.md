@@ -64,6 +64,23 @@ npm run dev
 
 Frontend opens at `http://localhost:5173`; backend listens on `http://localhost:8080`.
 
+## Public Demo Testing
+
+When the frontend is deployed to GitHub Pages without `VITE_API_URL`, it automatically runs in browser demo mode. This is useful for public review before the Render/Railway backend is connected.
+
+Test flow:
+
+1. Open `/login`.
+2. Login with `admin@example.com` and `ChangeMe123!`.
+3. Select `VH10001` and confirm the QR preview appears.
+4. Add a new vehicle and select it.
+5. Download PNG or PDF, or use Print.
+6. Open the QR URL shown in the preview.
+7. Return to Admin, edit the driver name/mobile, then open the same QR URL again.
+8. Confirm the QR URL stayed the same and the public vehicle page shows the updated details.
+
+Demo data is saved in the browser's local storage. Production data uses the backend API and Firebase Firestore once `VITE_API_URL` is configured.
+
 ## API Endpoints
 
 - `POST /api/login`

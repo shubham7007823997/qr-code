@@ -75,7 +75,9 @@ export const AdminDashboard = () => {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
             <h1 className="text-xl font-bold">Dynamic Vehicle QR Manager</h1>
-            <p className="text-sm text-slate-600">Stable QR codes, editable live vehicle records.</p>
+            <p className="text-sm text-slate-600">
+              Stable QR codes, editable live vehicle records{api.isDemoMode ? " - demo data is saved in this browser" : ""}.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" icon={<Plus size={17} />} onClick={() => { setSelected(undefined); setShowForm(true); }}>Add Vehicle</Button>
